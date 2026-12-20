@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Assistant - DocuFind AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="chat-page">
+
+    <aside class="chat-sidebar">
+
+        <a href="/" class="brand">DocuFind <span>AI</span></a>
+
+        <a href="/chat" class="new-chat">+ New Chat</a>
+
+        <div class="sidebar-label">WORKSPACE</div>
+
+        <a href="/documents" class="sidebar-link">
+            📁 Documents
+        </a>
+
+        <a href="/chat" class="sidebar-link active">
+            💬 AI Assistant
+        </a>
+
+        <div class="sidebar-label">CHAT HISTORY</div>
+
+        <div class="history-placeholder">
+            Your conversations will appear here.
+        </div>
+
+        <div class="sidebar-bottom">
+            <span>●</span> Private workspace
+        </div>
+
+    </aside>
+
+
+    <main class="chat-main">
+
+        <header class="chat-header">
+
+            <div>
+                <h2>AI Assistant</h2>
+                <p>Ask questions about your company documents.</p>
+            </div>
+
+            <a href="/documents" class="back-link">
+                Manage Documents →
+            </a>
+
+        </header>
+
+
+        <section class="conversation" id="conversation">
+
+            <div class="welcome-message">
+
+                <div class="assistant-icon">✦</div>
+
+                <h1>How can I help you?</h1>
+
+                <p>
+                    Ask questions about your uploaded company documents.
+                </p>
+
+                <div class="suggestion-list">
+
+                    <button type="button"
+                        onclick="useSuggestion('Summarize my documents')">
+                        Summarize my documents
+                    </button>
+
+                    <button type="button"
+                        onclick="useSuggestion('Find important company policies')">
+                        Find company policies
+                    </button>
+
+                    <button type="button"
+                        onclick="useSuggestion('What information is available in my files?')">
+                        Explore my documents
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <section class="chat-composer">
+
+            <form id="chat-form">
+
+                <textarea
+                    id="message-input"
+                    placeholder="Ask DocuFind AI anything about your documents..."
+                    rows="2"
+                    required></textarea>
+
+                <div class="composer-footer">
+
+                    <span id="connection-status">
+                        Document search engine
+                    </span>
+
+                    <button type="submit" id="send-button">
+                        Send ↑
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+
+        <p class="chat-disclaimer">
+            Answers are generated from information found in your
+            imported documents. Sources will be shown when available.
+        </p>
+
+    </main>
+
+
+    <script>
+
+        const form = document.getElementById("chat-form");
+
+        const input = document.getElementById("message-input");
+
+        const conversation =
+            document.getElementById("conversation");
+
+        const sendButton =
+            document.getElementById("send-button");
+
+        const status =
+            document.getElementById("connection-status");
+
+
+        function addMessage(text, type, sources = []) {
+
+            const message = document.createElement("div");
+
+            message.className = "chat-message " + type;
+
+            const content = document.createElement("div");
+
+            content.className = "message-content";
+
+            content.textContent = text;
+
+            message.appendChild(content);
+
+
+            if (sources.length > 0) {
+
+                const sourceBox = document.createElement("div");
+
+                sourceBox.className = "message-sources";
+
+                const heading = document.createElement("strong");
+
+                heading.textContent = "Sources";
+
+                sourceBox.appendChild(heading);
+
+
+                sources.forEach(function(source) {
+
+                    const sourceItem = document.createElement("div");
+
+                    sourceItem.textContent =
+                        typeof source === "string"
+                            ? source
+                            : source.filename +
+                              (source.location
+                                  ? " — " + source.location
+                                  : "");
+
+                    sourceBox.appendChild(sourceItem);
+
+                });
+
+                message.appendChild(sourceBox);
+
+            }
+
+
+            conversation.appendChild(message);
+
+            conversation.scrollTop =
+                conversation.scrollHeight;
+
+        }
+
+
+        function useSuggestion(text) {
+
+            input.value = text;
+
+            input.focus();
+
+        }
+
+
+        async function askDocuFind(question) {
+
+            const response = await fetch("/ask", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    question: question
+                })
+
+            });
+
+
+            const data = await response.json();
+
+            if (!response.ok) {
+
+                throw new Error(
+                    data.error || "The document engine could not process your question."
+                );
+
+            }
+
+            return data;
+
+        }
+
+
+        form.addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const question = input.value.trim();
+
+            if (!question) return;
+
+
+            const welcome =
+                document.querySelector(".welcome-message");
+
+            if (welcome) {
+                welcome.remove();
+            }
+
+
+            addMessage(question, "user-message");
+
+            input.value = "";
+
+            input.disabled = true;
+
+            sendButton.disabled = true;
+
+            sendButton.textContent = "Thinking...";
+
+            status.textContent = "Searching documents...";
+
+
+            try {
+
+                const result = await askDocuFind(question);
+
+                addMessage(
+                    result.answer,
+                    "assistant-message",
+                    result.sources || []
+                );
+
+                status.textContent = "Document search ready";
+
+            }
+
+            catch (error) {
+
+                addMessage(
+                    "I couldn't process your question: " + error.message,
+                    "assistant-message"
+                );
+
+                status.textContent = "Connection error";
+
+            }
+
+            finally {
+
+                input.disabled = false;
+
+                sendButton.disabled = false;
+
+                sendButton.textContent = "Send ↑";
+
+                input.focus();
+
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>
