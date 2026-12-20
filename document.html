@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Documents - DocuFind AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="topbar">
+
+        <a class="brand" href="/">
+            DocuFind <span>AI</span>
+        </a>
+
+        <div class="status">LOCAL WORKSPACE</div>
+
+    </header>
+
+
+    <main class="workspace">
+
+        <!-- Page Heading -->
+        <div class="page-heading">
+
+            <div>
+                <div class="eyebrow">YOUR WORKSPACE</div>
+
+                <h1>Documents</h1>
+
+                <p>
+                    Upload and manage your company documents.
+                </p>
+            </div>
+
+            <div class="dashboard-actions">
+
+                <a class="back-link" href="/">
+                    ← Dashboard
+                </a>
+
+                <a class="primary-button"
+                   href="{{ url_for('chat') }}">
+                    Open AI Chat →
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- Notifications -->
+        {% with messages = get_flashed_messages() %}
+
+            {% if messages %}
+
+                {% for message in messages %}
+
+                    <div class="notice">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            {% endif %}
+
+        {% endwith %}
+
+
+        <!-- Upload Section -->
+        <section class="upload-panel">
+
+            <h2>Upload your documents</h2>
+
+            <p>
+                Select individual files or an entire folder.
+            </p>
+
+
+            <form action="{{ url_for('upload') }}"
+                  method="POST"
+                  enctype="multipart/form-data">
+
+
+                <label class="upload-option">
+
+                    <span>📄</span>
+
+                    <strong>Choose files</strong>
+
+                    <small>
+                        Select one or multiple files
+                    </small>
+
+                    <input type="file"
+                           name="files"
+                           multiple
+                           required>
+
+                </label>
+
+
+                <label class="upload-option">
+
+                    <span>📁</span>
+
+                    <strong>Choose folder</strong>
+
+                    <small>
+                        Select a folder and its contents
+                    </small>
+
+                    <input type="file"
+                           name="files"
+                           webkitdirectory
+                           directory
+                           multiple>
+
+                </label>
+
+
+                <button class="primary-button" type="submit">
+                    Upload Selected Items
+                </button>
+
+            </form>
+
+
+            <p class="small-note">
+                Current prototype upload limit: 50 MB per request.
+            </p>
+
+        </section>
+
+
+        <!-- Uploaded Files -->
+        <section class="documents-panel">
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>Your files</h2>
+
+                    <p>
+                        {{ files|length }} uploaded file(s)
+                    </p>
+                </div>
+
+            </div>
+
+
+            {% if files %}
+
+                <div class="document-list">
+
+                    {% for file in files %}
+
+                        <div class="document-row">
+
+                            <div class="document-name">
+
+                                <span>📄</span>
+
+                                <span>{{ file }}</span>
+
+                            </div>
+
+
+                            <form action="{{ url_for('delete') }}"
+                                  method="POST"
+                                  onsubmit="return confirm('Delete this file permanently from DocuFind AI?');">
+
+                                <input type="hidden"
+                                       name="path"
+                                       value="{{ file }}">
+
+                                <input type="hidden"
+                                       name="item_type"
+                                       value="file">
+
+
+                                <button class="delete-button"
+                                        type="submit">
+
+                                    Delete
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+            {% else %}
+
+                <div class="empty-state">
+
+                    <span>📂</span>
+
+                    <h3>No documents uploaded yet</h3>
+
+                    <p>
+                        Your uploaded files will appear here.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- Uploaded Folders -->
+        <section class="documents-panel">
+
+            <h2>Your folders</h2>
+
+
+            {% if folders %}
+
+                <div class="document-list">
+
+                    {% for folder in folders %}
+
+                        <div class="document-row">
+
+                            <div class="document-name">
+
+                                <span>📁</span>
+
+                                <span>{{ folder }}</span>
+
+                            </div>
+
+
+                            <form action="{{ url_for('delete') }}"
+                                  method="POST"
+                                  onsubmit="return confirm('Delete this folder and ALL its contents from DocuFind AI?');">
+
+                                <input type="hidden"
+                                       name="path"
+                                       value="{{ folder }}">
+
+                                <input type="hidden"
+                                       name="item_type"
+                                       value="folder">
+
+
+                                <button class="delete-button"
+                                        type="submit">
+
+                                    Delete folder
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+            {% else %}
+
+                <p class="small-note">
+                    No folders uploaded yet.
+                </p>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- AI Chat Navigation -->
+        <section class="documents-panel">
+
+            <h2>Ready to explore your documents?</h2>
+
+            <p>
+                Open the DocuFind AI chat interface to ask
+                questions about your company information.
+            </p>
+
+            <a class="primary-button"
+               href="{{ url_for('chat') }}">
+
+                Open DocuFind AI Chat →
+
+            </a>
+
+        </section>
+
+
+        <!-- Privacy Notice -->
+        <p class="privacy-note">
+
+            Documents are currently stored in this
+            application's uploads folder.
+
+        </p>
+
+    </main>
+
+</body>
+</html>
