@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>DocuFind AI - Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="topbar">
+
+        <div class="brand">
+            DocuFind <span>AI</span>
+        </div>
+
+        <div class="status">
+            LOCAL WORKSPACE
+        </div>
+
+    </header>
+
+
+    <!-- Dashboard -->
+    <main class="hero">
+
+        <div class="eyebrow">
+            INTELLIGENT DOCUMENT MANAGEMENT
+        </div>
+
+        <h1>
+            Your company documents.<br>
+            <span>One intelligent workspace.</span>
+        </h1>
+
+        <p>
+            Welcome to DocuFind AI.
+
+            Organize your company documents, manage files
+            and discover important information through AI.
+        </p>
+
+
+        <!-- Navigation Buttons -->
+        <div class="dashboard-actions">
+
+            <a href="{{ url_for('documents') }}"
+               class="primary-button">
+
+                Get Started →
+                
+            </a>
+
+            <a href="{{ url_for('chat') }}"
+               class="primary-button">
+
+                Open AI Chat →
+
+            </a>
+
+        </div>
+
+
+        <!-- Features -->
+        <section class="features">
+
+            <div class="feature-card">
+
+                <div class="feature-icon">📁</div>
+
+                <h3>Document Management</h3>
+
+                <p>
+                    Upload, organize and manage your
+                    company files and folders.
+                </p>
+
+            </div>
+
+
+            <div class="feature-card">
+
+                <div class="feature-icon">🤖</div>
+
+                <h3>AI Document Assistant</h3>
+
+                <p>
+                    Ask questions and find information
+                    from your company documents.
+                </p>
+
+            </div>
+
+
+            <div class="feature-card">
+
+                <div class="feature-icon">🔒</div>
+
+                <h3>Local Workspace</h3>
+
+                <p>
+                    Keep your documents within your
+                    own DocuFind AI installation.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <div class="privacy-note">
+            <span>●</span>
+            Your documents stay in this installation. No third partie will acsess your files and folders here
+        </div>
+
+    </main>
+
+
+    <footer>
+        DocuFind AI ·  Your New Document Intelligence Workspace
+    </footer>
+
+</body>
+</html>
